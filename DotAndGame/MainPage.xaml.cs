@@ -1,24 +1,95 @@
-﻿namespace DotAndGame
+﻿using System.Collections.ObjectModel;
+using DotAndGame.Services;
+
+namespace DotAndGame;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    private readonly TcpChatClient _client = new();
+
+    public ObservableCollection<string> Messages { get; }
+        = new();
+
+    public MainPage()
     {
-        int count = 0;
+        InitializeComponent();
 
-        public MainPage()
+        MessagesCollectionView.ItemsSource = Messages;
+
+        _client.MessageReceived += OnMessageReceived;
+    }
+
+    private async void ConnectButton_Clicked(
+        object sender,
+        EventArgs e)
+    {
+        string userName =
+            UserNameEntry.Text?.Trim() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(userName))
         {
-            InitializeComponent();
+            await DisplayAlert(
+                "Ошибка",
+                "Введите имя пользователя",
+                "ОК");
+
+            return;
         }
 
-        private void OnCounterClicked(object? sender, EventArgs e)
+        try
         {
-            count++;
+            await _client.ConnectAsync(
+                "127.0.0.1",
+                8888,
+                userName);
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
+            UserNameLabel.Text =
+                $"Пользователь: {userName}";
 
-            SemanticScreenReader.Announce(CounterBtn.Text);
+            LoginLayout.IsVisible = false;
+            ChatLayout.IsVisible = true;
         }
+        catch (Exception ex)
+        {
+            await DisplayAlert(
+                "Ошибка подключения",
+                ex.Message,
+                "ОК");
+        }
+    }
+
+    private async void SendButton_Clicked(
+        object sender,
+        EventArgs e)
+    {
+        string message =
+            MessageEntry.Text?.Trim() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            return;
+        }
+
+        try
+        {
+            await _client.SendMessageAsync(message);
+
+            MessageEntry.Text = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert(
+                "Ошибка отправки",
+                ex.Message,
+                "ОК");
+        }
+    }
+
+    private void OnMessageReceived(string message)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            Messages.Add(message);
+        });
     }
 }
