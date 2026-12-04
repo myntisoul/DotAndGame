@@ -48,12 +48,12 @@ public sealed class TcpChatClient : IDisposable
                 AutoFlush = true
             };
 
+            // Первое сообщение — имя пользователя.
+            await writer.WriteLineAsync(userName);
+
             _client = client;
             _reader = reader;
             _writer = writer;
-
-            // Первое сообщение — имя пользователя.
-            await writer.WriteLineAsync(userName);
 
             // Ожидаем сообщения независимо от UI.
             _ = ReceiveMessagesAsync();
@@ -108,6 +108,7 @@ public sealed class TcpChatClient : IDisposable
         {
             // Соединение закрыто пользователем.
         }
+        finally { Dispose(); }
     }
 
     /// <summary>
@@ -115,8 +116,8 @@ public sealed class TcpChatClient : IDisposable
     /// </summary>
     public void Dispose()
     {
-        _reader?.Dispose();
         _writer?.Dispose();
+        _reader?.Dispose();
         _client?.Dispose();
 
         _reader = null;
