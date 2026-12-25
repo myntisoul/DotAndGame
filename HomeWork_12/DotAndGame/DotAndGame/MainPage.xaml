@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shared="clr-namespace:DotAndGame.Shared;assembly=DotAndGame.Shared"
+             x:Class="DotAndGame.MainPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F2F5F9"
+             Title="DotAndGame">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#172944" />
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid Padding="16">
+        <ScrollView x:Name="LoginLayout">
+            <Border Stroke="#DCE3EC" StrokeShape="RoundRectangle 20"
+                    BackgroundColor="White" VerticalOptions="Center"
+                    MaximumWidthRequest="400" Padding="28,32">
+                <VerticalStackLayout Spacing="12">
+                    <HorizontalStackLayout Spacing="6">
+                        <Ellipse WidthRequest="14" HeightRequest="14" Fill="#E74C3C" />
+                        <Ellipse WidthRequest="14" HeightRequest="14" Fill="#3498DB" />
+                        <Ellipse WidthRequest="14" HeightRequest="14" Fill="#2ECC71" />
+                    </HorizontalStackLayout>
+                    <Label Text="DotAndGame" FontSize="30" FontFamily="OpenSansSemibold" />
+                    <Label Text="Имя игрока" Margin="0,10,0,0" />
+                    <Border Stroke="#C5D0DF" StrokeShape="RoundRectangle 8" Padding="6,0">
+                        <Entry x:Name="UserNameEntry" Placeholder="Введите имя" TextColor="#172944"
+                               PlaceholderColor="#66768C" ReturnType="Go" Completed="Connect_Clicked" />
+                    </Border>
+                    <Label Text="Адрес сервера" Margin="0,6,0,0" />
+                    <Border Stroke="#C5D0DF" StrokeShape="RoundRectangle 8" Padding="6,0">
+                        <Entry x:Name="HostEntry" Text="127.0.0.1" TextColor="#172944"
+                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                               ReturnType="Go" Completed="Connect_Clicked" />
+                    </Border>
+                    <Button x:Name="ConnectButton" Text="Подключиться" Margin="0,12,0,0"
+                            BackgroundColor="#2057C6" TextColor="White" Clicked="Connect_Clicked" />
+                    <Label x:Name="StatusLabel" IsVisible="False" TextColor="#AA3228" />
+                </VerticalStackLayout>
+            </Border>
+        </ScrollView>
+
+        <Grid x:Name="GameLayout" RowDefinitions="Auto,*" RowSpacing="14" IsVisible="False">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Label Text="DotAndGame" FontFamily="OpenSansSemibold"
+                       FontSize="22" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Выйти" TextColor="#2057C6"
+                        BackgroundColor="#E1EAFB" Clicked="Leave_Clicked" />
+            </Grid>
+            <Grid Grid.Row="1" ColumnDefinitions="2*,*" ColumnSpacing="10">
+                <Border Stroke="#DCE3EC" BackgroundColor="White">
+                    <GraphicsView x:Name="GameGraphicsView"
+                                  StartInteraction="GameGraphicsView_StartInteraction"
+                                  SemanticProperties.Description="Нажмите на поле, чтобы поставить точку" />
+                </Border>
+                <Border Grid.Column="1" Stroke="#DCE3EC" BackgroundColor="White" Padding="10,14">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                        <Label Text="Игроки" FontSize="17" FontFamily="OpenSansSemibold" />
+                        <ScrollView Grid.Row="1">
+                            <VerticalStackLayout x:Name="PlayersList" Spacing="12">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="shared:Player">
+                                        <Grid ColumnDefinitions="14,*" ColumnSpacing="8" Padding="0,4">
+                                            <BoxView Color="{Binding Color}" CornerRadius="7"
+                                                     HeightRequest="14" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding Name}" FontSize="15"
+                                                   TextColor="#172944" LineBreakMode="CharacterWrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </ScrollView>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>
